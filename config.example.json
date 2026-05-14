@@ -1,0 +1,7 @@
+{
+  "SeriesRoots": ["D:\\Media\\Series"],
+  "PlexTarget": "D:\\Media\\Series",
+  "MoviesTarget": "D:\\Media\\Movies",
+  "VideoExtensions": [".mkv", ".mp4", ".avi", ".m4v"],
+  "VideoPlayer": "C:\\Program Files\\mpv\\mpv.exe"
+}

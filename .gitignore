@@ -1,0 +1,13 @@
+# Config personnelle (chemins locaux)
+config.json
+
+# Fichiers CSV de migration (données locales)
+import-plan.csv
+movie-import-plan.csv
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# PowerShell
+*.ps1xml
