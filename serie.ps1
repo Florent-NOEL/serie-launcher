@@ -104,3 +104,48 @@ function Get-SeriesMap {
 
     return $result
 }
+
+function Show-SeriesList {
+    param([string]$Filter = '')
+
+    $map = Get-SeriesMap
+
+    $rows = foreach ($trigram in ($map.Keys | Sort-Object)) {
+        $files = $map[$trigram]
+        $seasonCount = $files | ForEach-Object { Split-Path $_ -Parent } | Select-Object -Unique | Measure-Object | Select-Object -ExpandProperty Count
+        $seriesName = Split-Path (Split-Path (Split-Path $files[0] -Parent) -Parent) -Leaf
+
+        if ($Filter -and $seriesName -notlike "*$Filter*") { continue }
+
+        [PSCustomObject]@{
+            Trigramme = $trigram
+            Saisons   = $seasonCount
+            Série     = $seriesName
+        }
+    }
+
+    $rows | Format-Table -AutoSize
+}
+
+function serie {
+    param([string]$cmd)
+
+    switch ($cmd) {
+        'list' { Show-SeriesList }
+        'ls' { Show-SeriesList }
+        'search' { Show-SeriesList -Filter $args[0] }
+        'f' { Show-SeriesList -Filter $args[0] }
+        default {
+            # $cmd = trigramme, $args = (s<saison>, <episode>)
+            if ($args.Count -lt 2) {
+                Write-Host "Usage : serie <trigramme> s<saison> <episode>"
+                Write-Host "        serie list"
+                return
+            }
+            if ($args[0] -match '^s(\d+)$') { $season = [int]$Matches[1] } else {
+                Write-Error "Format saison invalide '$($args[0])' — attendu : s1, s2, ..."; return
+            }
+            Invoke-Episode -Trigram $cmd -Season $season -Episode ([int]$args[1])
+        }
+    }
+}
